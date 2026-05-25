@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://cdn.soxai.io/sox.bot/agents/v1/schema/manifest.schema.json",
+  "title": "sox.bot Agent Manifest",
+  "description": "Mirror of the Rust marketplace::AgentManifest struct at sox.bot/src-tauri/src/marketplace/manifest.rs. Keep in sync with that file when adding fields.",
+  "type": "object",
+  "required": ["id", "name", "version", "system_prompt", "tools", "trust_categories"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,40}$",
+      "not": { "enum": ["chat", "research", "file", "tool", "ssh"] },
+      "description": "Lowercase kebab-case 3-41 chars; cannot collide with builtin agent ids (chat/research/file/tool/ssh)."
+    },
+    "name":        { "type": "string", "minLength": 1, "maxLength": 64 },
+    "version":     { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$" },
+    "author":      { "type": "string", "maxLength": 64 },
+    "homepage":    { "type": "string", "format": "uri", "pattern": "^https://" },
+    "description": { "type": "string", "maxLength": 200 },
+    "icon":        { "type": "string", "format": "uri", "pattern": "^https://" },
+    "system_prompt": { "type": "string", "minLength": 100, "maxLength": 8192 },
+    "tools": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["kind", "name"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "const": "builtin" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 128 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["kind", "server", "tool"],
+            "additionalProperties": false,
+            "properties": {
+              "kind":     { "const": "mcp" },
+              "server":   { "type": "string", "minLength": 1, "maxLength": 128 },
+              "tool":     { "type": "string", "minLength": 1, "maxLength": 128 },
+              "required": { "type": "boolean" }
+            }
+          }
+        ]
+      }
+    },
+    "trust_categories": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["file_read", "file_write", "file_delete", "shell_exec", "ssh_exec", "network_req", "mcp_tool"]
+      }
+    },
+    "intent_hints": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+    },
+    "min_sox_bot_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "max_sox_bot_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "default_model":       { "type": "string", "minLength": 1, "maxLength": 128 },
+    "signature":           { "type": "string", "minLength": 1, "maxLength": 256 }
+  }
+}
